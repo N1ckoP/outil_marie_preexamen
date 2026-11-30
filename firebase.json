@@ -1,5 +1,10 @@
 {
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "hosting": {
+    "predeploy": ["npm run build -- --base=/"],
+    "public": "dist",
+    "ignore": ["firebase.json", "**/.*"]
   }
 }
