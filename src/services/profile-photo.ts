@@ -51,6 +51,12 @@ export async function uploadProfilePhoto(file: File): Promise<string> {
   const invalid = validatePhotoFile(file);
   if (invalid) throw new Error(invalid);
 
-  // Billet 31
-  throw new Error("Billet 31 : le televersement de la photo n'est pas branche.");
+  const { error } = await getSupabaseClient()
+    .storage.from(PROFILE_PHOTOS_BUCKET)
+    .upload(cheminPhoto(uid), file, { upsert: true, contentType: file.type });
+  if (error) throw error;
+
+  const url = await getProfilePhotoUrl();
+  if (!url) throw new Error("Photo televersee, mais l'URL signee est introuvable.");
+  return url;
 }

@@ -30,3 +30,40 @@
 
 
 -- Votre script a partir d'ici :
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('profile-photos', 'profile-photos', false, 2097152,
+        array['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+-- ID du projet Firebase : examen-pratique-cd5b0.
+-- Le jeton Firebase porte iss = https://securetoken.google.com/<id> et aud = <id>.
+create or replace function public.firebase_uid_valide() returns text
+language sql stable as $$
+  select case
+    when auth.jwt() ->> 'iss' = 'https://securetoken.google.com/examen-pratique-cd5b0'
+     and auth.jwt() ->> 'aud' = 'examen-pratique-cd5b0'
+    then auth.jwt() ->> 'sub'
+  end
+$$;
+
+drop policy if exists "photos: lire la sienne" on storage.objects;
+drop policy if exists "photos: ajouter la sienne" on storage.objects;
+drop policy if exists "photos: remplacer la sienne" on storage.objects;
+drop policy if exists "photos: effacer la sienne" on storage.objects;
+
+create policy "photos: lire la sienne" on storage.objects for select
+  using (bucket_id = 'profile-photos' and (storage.foldername(name))[1] = public.firebase_uid_valide());
+
+create policy "photos: ajouter la sienne" on storage.objects for insert
+  with check (bucket_id = 'profile-photos' and (storage.foldername(name))[1] = public.firebase_uid_valide());
+
+create policy "photos: remplacer la sienne" on storage.objects for update
+  using (bucket_id = 'profile-photos' and (storage.foldername(name))[1] = public.firebase_uid_valide())
+  with check (bucket_id = 'profile-photos' and (storage.foldername(name))[1] = public.firebase_uid_valide());
+
+create policy "photos: effacer la sienne" on storage.objects for delete
+  using (bucket_id = 'profile-photos' and (storage.foldername(name))[1] = public.firebase_uid_valide());

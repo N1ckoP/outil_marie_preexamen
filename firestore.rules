@@ -9,12 +9,12 @@ service cloud.firestore {
 
       // Billet 30
       function estProprietaire() {
-        return false;
+        return request.auth != null && resource.data.owner_uid == request.auth.uid;
       }
 
       // Billet 30
       function sAttribueAMoi() {
-        return false;
+        return request.auth != null && request.resource.data.owner_uid == request.auth.uid;
       }
 
       allow get, list: if estProprietaire();

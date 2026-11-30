@@ -1,0 +1,15 @@
+Suivi des billets - Examen pratique, partie 2
+[x] = complete   [~] = partiellement complete   [ ] = non complete
+
+[x] 22 - Application Firebase + initialisation (src/firebase/app.ts, config.ts)
+[x] 23 - Service Authentification + utilisateur de test (capture)
+[x] 24 - Creation de compte (src/services/auth.ts)
+[x] 25 - Connexion / deconnexion (src/services/auth.ts)
+[x] 26 - Service Firestore + collection activities (capture)
+[x] 27 - Lecture des activites dans le Journal (src/state/activities-firestore.ts)
+[x] 28 - Enregistrement d'une nouvelle activite (src/state/activities-firestore.ts)
+[x] 29 - Seulement les activites de l'utilisateur connecte (requete where owner_uid == uid)
+[x] 30 - Regles Firestore publiees (firestore.rules, capture)
+[x] 31 - Photo de profil Supabase + Third-Party Auth (profile-photo.ts, supabase-storage.sql, capture)
+
+Commentaires :
